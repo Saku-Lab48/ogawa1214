@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>情報の時間 協議テーマ ルーレット＆解説</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f9f3;--ink:#173b2a;--sub:#4d6b5b;--green:#1f8f55;--green-d:#13683c;--line:#cfe5d6}
+*{box-sizing:border-box}
+html{font-size:min(1.6vh,0.95vw)}
+body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Meiryo",sans-serif;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:1.4rem;padding:1rem 2rem;background:var(--green);color:#fff;box-shadow:0 .3rem 1rem rgba(0,60,30,.18)}
+header h1{font-size:2.3rem;margin:0;font-weight:800;white-space:nowrap}
+#status{flex:1;min-width:0;font-size:1.9rem;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status .num{display:inline-block;background:#fff;color:var(--green-d);border-radius:1rem;padding:0 .8rem;margin:0 .3rem}
+.tools{display:flex;gap:.6rem}
+.tbtn{background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(255,255,255,.45);border-radius:2rem;padding:.45rem 1rem;font-size:1.15rem;font-weight:700;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.28)}
+.tbtn.on{background:#fff;color:var(--green-d);border-color:#fff}
+.tbtn.warn{background:#ffdf6b;color:#5a4200;border-color:#ffdf6b}
+main{flex:1;display:grid;grid-template-columns:46% 54%;min-height:0}
+#left{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem 1rem 1.5rem 2rem;min-height:0}
+#wheelWrap{position:relative;flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+#wheel{display:block;filter:drop-shadow(0 1.2rem 1.6rem rgba(10,70,40,.22))}
+#pointer{position:absolute;left:50%;top:0;transform:translateX(-50%);width:0;height:0;border-left:2.2rem solid transparent;border-right:2.2rem solid transparent;border-top:4.4rem solid #e2412f;filter:drop-shadow(0 .3rem .3rem rgba(0,0,0,.3));transform-origin:50% 0;z-index:2}
+#pointer.wig{animation:wig .12s ease-out}
+@keyframes wig{0%{transform:translateX(-50%) rotate(-14deg)}100%{transform:translateX(-50%) rotate(0)}}
+#spinBtn{margin-top:1.2rem;font-size:2.4rem;font-weight:800;color:#fff;border:none;border-radius:4rem;padding:1rem 3.6rem;background:linear-gradient(180deg,#ff8a3d,#e8542a);box-shadow:0 .5rem 0 #b33a17,0 1rem 1.6rem rgba(0,0,0,.18)}
+#spinBtn:active{transform:translateY(.4rem);box-shadow:0 .1rem 0 #b33a17}
+#spinBtn:disabled{filter:grayscale(.7) opacity(.6);cursor:default}
+#spinBtn .key{font-size:1.2rem;opacity:.85;margin-left:.6rem}
+#remain{margin-top:.8rem;font-size:1.3rem;color:var(--sub);font-weight:700}
+
+#right{padding:1.6rem 2rem 1.6rem 1rem;display:flex;flex-direction:column;gap:.9rem;min-height:0}
+#right h2{margin:0;font-size:1.7rem;color:var(--sub)}
+#list{flex:1;display:flex;flex-direction:column;gap:.8rem;min-height:0}
+.ti{flex:1;display:flex;align-items:center;gap:1.2rem;background:#fff;border:.25rem solid var(--line);border-radius:1.2rem;padding:.4rem 1.2rem;min-height:0;transition:transform .2s}
+.ti .badge{min-width:5.4rem;height:5.4rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:800;color:#fff;flex:0 0 auto}
+.ti .tx{flex:1;min-width:0}
+.ti .tx b{display:block;font-size:2rem;line-height:1.25;white-space:nowrap;overflow:hidden}
+.ti .tx small{display:block;font-size:1.25rem;color:var(--sub);line-height:1.35;margin-top:.15rem}
+.ti .open{font-size:1.3rem;font-weight:800;border:none;border-radius:2rem;padding:.5rem 1.2rem;color:#fff;white-space:nowrap}
+.ti.wait .badge{background:#d8e8dd!important;color:#8fb09b}
+.ti.wait .open{visibility:hidden}
+.ti.done{cursor:pointer}
+.ti.done:hover{transform:translateX(-.3rem)}
+.ti.last{box-shadow:0 0 0 .35rem rgba(255,138,61,.4)}
+
+.ov{position:fixed;inset:0;background:rgba(8,35,22,.72);display:flex;align-items:center;justify-content:center;z-index:20;backdrop-filter:blur(3px)}
+.ov.hidden{display:none}
+.reveal{width:min(80vw,140rem);text-align:center;color:#fff}
+#ovLead{font-size:3.6rem;font-weight:800;margin-bottom:2rem;animation:fadein .5s}
+#ovLead .gn{display:inline-block;background:#ff8a3d;border-radius:1.2rem;padding:0 1.4rem;margin-right:.6rem}
+@keyframes fadein{from{opacity:0;transform:translateY(1rem)}}
+.tcard{background:#fff;color:var(--ink);border-radius:2rem;overflow:hidden;text-align:left;box-shadow:0 2rem 4rem rgba(0,0,0,.35);animation:zoom .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes zoom{0%{transform:scale(.3) rotate(-6deg);opacity:0}100%{transform:scale(1);opacity:1}}
+.tcard .top{padding:2.2rem 3rem;color:#fff}
+.tcard .tt{font-size:4.4rem;font-weight:800;line-height:1.2;white-space:nowrap}
+.tcard .body{padding:2.2rem 3rem 2.6rem}
+.tcard .q{font-size:2.8rem;font-weight:800;line-height:1.45}
+.btns{margin-top:2.2rem;display:flex;gap:1.4rem;justify-content:center}
+.btns.hide{visibility:hidden}
+.btns button{font-size:2.2rem;font-weight:800;border:none;border-radius:3rem;padding:.9rem 3rem}
+.b-main{background:#ff8a3d;color:#fff;box-shadow:0 .5rem 0 #b9561d}
+.b-sub{background:#fff;color:var(--green-d);box-shadow:0 .5rem 0 #9fc9ad}
+
+/* explanation */
+#ex{position:fixed;inset:0;background:var(--bg);z-index:25;display:flex;flex-direction:column}
+#ex.hidden{display:none}
+#exHead{display:flex;align-items:center;gap:1.6rem;padding:1.4rem 2.4rem;color:#fff}
+#exHead .lbl{font-size:1.5rem;font-weight:800;background:rgba(255,255,255,.25);border-radius:1rem;padding:.3rem 1rem;white-space:nowrap}
+#exHead .t{flex:1;font-size:3rem;font-weight:800;line-height:1.2}
+#exHead button{font-size:1.4rem;font-weight:800;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:2rem;padding:.5rem 1.3rem;white-space:nowrap}
+#tabs{display:flex;gap:.8rem;padding:1.2rem 2.4rem 0}
+#tabs button{flex:1;font-size:1.7rem;font-weight:800;border:none;border-radius:1.2rem 1.2rem 0 0;padding:.9rem;background:#dfece3;color:var(--sub)}
+#tabs button.on{background:#fff;color:var(--ink)}
+#tabs button span{display:inline-block;width:2.4rem;height:2.4rem;line-height:2.4rem;border-radius:50%;background:#fff;margin-right:.6rem;font-size:1.4rem}
+#tabs button.on span{color:#fff}
+#panel{flex:1;margin:0 2.4rem;background:#fff;border-radius:0 0 1.6rem 1.6rem;padding:2rem 3rem;overflow:hidden;min-height:0;display:flex;flex-direction:column;justify-content:center;animation:fadein .35s}
+#inner{width:100%}
+#exFoot{display:flex;justify-content:space-between;align-items:center;padding:1rem 2.4rem}
+#exFoot button{font-size:1.7rem;font-weight:800;border:none;border-radius:2rem;padding:.7rem 2.2rem;background:#fff;color:var(--green-d);box-shadow:0 .3rem 0 #b7d6c1}
+#exFoot button:disabled{opacity:.35;cursor:default}
+#exFoot .hint{font-size:1.3rem;color:var(--sub)}
+.p-q{font-size:1.15em;font-weight:800;line-height:1.4;padding:.6em .9em;border-radius:.5em;margin-bottom:.8em}
+.ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6em}
+.ul li{font-size:1em;line-height:1.5;padding-left:1.2em;position:relative}
+.ul li::before{content:"";position:absolute;left:.15em;top:.5em;width:.5em;height:.5em;border-radius:50%;background:var(--c)}
+.qs{display:flex;flex-direction:column;gap:.55em}
+.qc{border-left:.35em solid var(--c);background:#f6faf7;border-radius:.45em;padding:.5em .8em}
+.qc .src{font-size:.68em;font-weight:800;color:var(--c);margin-bottom:.15em}
+.qc .txt{font-size:.95em;line-height:1.5}
+.talk{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.talk div{text-wrap:balance;font-size:1.3em;font-weight:800;line-height:1.5;border:.12em dashed var(--c);border-radius:.6em;padding:1em 1.2em;text-align:center;width:100%}
+.talk div::before{content:"Q. ";color:var(--c)}
+.note{font-size:.55em;color:var(--sub);margin-top:1em}
+
+.sum{background:#fff;color:var(--ink);border-radius:2rem;padding:2.2rem 2.6rem;width:min(90vw,140rem);max-height:92vh;overflow:auto;animation:zoom .5s cubic-bezier(.2,1.4,.4,1)}
+.sum h2{margin:0 0 1.4rem;font-size:3rem;text-align:center}
+.sum .it{display:flex;gap:1.2rem;align-items:center;border-radius:1rem;background:#f4f9f5;margin-bottom:.8rem;overflow:hidden}
+.sum .it .n{color:#fff;font-size:2rem;font-weight:800;min-width:7rem;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.sum .it b{font-size:1.9rem;padding:.8rem 0}
+.sum .foot{text-align:center;margin-top:1.4rem}
+.sum .foot button{font-size:1.6rem;font-weight:800;border:none;border-radius:2rem;padding:.6rem 2.6rem;background:var(--green);color:#fff}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎡 全体協議テーマ</h1>
+  <div id="status"></div>
+  <div class="tools">
+    <button class="tbtn on" id="soundBtn">音あり</button>
+    <button class="tbtn" id="listBtn">決まった順</button>
+    <button class="tbtn" id="undoBtn">1つ戻す</button>
+    <button class="tbtn" id="resetBtn">リセット</button>
+    <button class="tbtn" id="fsBtn">全画面</button>
+  </div>
+</header>
+<main>
+  <section id="left">
+    <div id="wheelWrap"><div id="pointer"></div><canvas id="wheel"></canvas></div>
+    <button id="spinBtn">ルーレットを回す<span class="key">［スペース］</span></button>
+    <div id="remain"></div>
+  </section>
+  <section id="right">
+    <h2>テーマ一覧（決まったテーマはクリックで解説を表示）</h2>
+    <div id="list"></div>
+  </section>
+</main>
+
+<div class="ov hidden" id="ov">
+  <div class="reveal">
+    <div id="ovLead"></div>
+    <div id="ovCard"></div>
+    <div class="btns hide" id="ovBtns"><button class="b-main" id="toEx">解説を見る ▶</button><button class="b-sub" id="ovClose">ルーレットに戻る</button></div>
+  </div>
+</div>
+
+<div id="ex" class="hidden">
+  <div id="exHead"><div class="lbl" id="exLbl"></div><div class="t" id="exTitle"></div><button id="exBack">ルーレットに戻る</button></div>
+  <div id="tabs"></div>
+  <div id="panel"></div>
+  <div id="exFoot"><button id="prevB">◀ 前へ</button><div class="hint">← → キーでも移動できます</div><button id="nextB">次へ ▶</button></div>
+</div>
+
+<div class="ov hidden" id="sumOv"><div class="sum" id="sumBox"></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+const PLAN="中学校2年 技術・家庭科（技術分野）学習指導案";
+const THEMES=[
+{no:1,short:"2つの視点で|確かめる",title:"「事実の正確さ」と「伝わりやすさ」で確かめる",color:"#1f9a58",
+ q:"AIの出力を確かめる視点として、2つの視点は十分だったか。",
+ lesson:["見直しの視点は「事実の正確さ」と「受け手（小学6年生）への伝わりやすさ」の2つ。画像の編集作業は行わず、検証に絞っている。",
+  "導入では題材とは別のAI画像を見せ、「学校名を入れて掲示するとしたら、このまま使っていいかな？」と問い、2つの視点を引き出す。",
+  "全体共有では、2つの視点以外に「安全性」「偏見」の視点が挙がることも想定している。"],
+ quotes:[{src:"答申（案）p.257（情報・技術科 (1)情報の表現とデジタル化）",text:"「情報の信頼性を批判的に吟味する『❸情報を批判的に吟味する』」「相手の立場に立って、見やすく分かりやすく情報を伝えられる方法を知り、発信する『❹情報を分かりやすく表す・伝える』」"},
+  {src:"答申（案）p.257",text:"「これにより、情報やデータを正しく読み取り、その妥当性を批判的に確かめ、分かりやすく伝えられるといった『(1)情報の表現とデジタル化』としての『統合的な理解・総合的な発揮』を促す。」"},
+  {src:"答申（案）p.252（メディアリテラシー）",text:"「メディアリテラシー」は「情報の信頼性の確認や判断の留保、多様なメディアの比較や情報の吟味などについて、新教科・領域等で体系的に育成することが適当である。」"}],
+ points:["答申案は(1)情報の表現とデジタル化を、❶特性を知る・❷安全に扱う・❸批判的に吟味する・❹分かりやすく表す・伝える、に整理した。本時の「事実の正確さ」は❸、「伝わりやすさ」は❹にそのまま当たる。",
+  "視点を2つに絞ったから、短い時間でも全員が具体的に確かめられる。",
+  "「安全性」「偏見」が生徒から出てきたら、❷につなげられる。"],
+ talk:["AIが作ったものを確かめる視点を、生徒に1つだけ持たせるとしたら何を選ぶ？"]},
+{no:2,short:"相手校の|当事者",title:"相手校の当事者が確かめる ― 作り手と受け手",color:"#1694a3",
+ q:"相手校の生徒が確かめ役になり、作り手と受け手の両方を体験したことで、何が生まれたか。",
+ lesson:["生徒会を引き継いだ2校の2年生による合同授業。",
+  "あえて「相手校の新入生が見るポスター案」を作る。自校では「知っていて当たり前」という思い込みで見落とす誤りも、他者の視点で見つけられると考えた。",
+  "技術科の「生産者と消費者」の関係を、情報発信の「作り手と受け手」に置き換え、ペアの全員が両方の立場を経験する。"],
+ quotes:[{src:"答申（案）p.15（「学びに向かう力」の要素）",text:"「他者との対話や協働（教師の指導を含む他者からのフィードバック、書籍等との対話、多様な他者との協働・共感や対立の乗り越え等を通じて学びを支える態度）」"},
+  {src:"答申（案）p.11",text:"「…『当事者意識を持って、自分の意見を形成し、対話と合意ができる』を両輪で実現する観点からは…」"},
+  {src:"答申（案）p.249（情報・技術科の見方・考え方）",text:"「（当該教科固有の物事を捉える視点）については、技術の正負の両面を含めて多角的に捉えることとし…」"}],
+ points:["相手校の生徒は、その学校の当事者。AIが補ったダミー情報や、校舎・制服など実態とのずれに気付ける。",
+  "作る側に立つと「AIで速く作れる」よさが、受け手に立つと「これでは伝わらない」が見える。同じ技術を正負の両面から捉える体験になっている。",
+  "小規模校どうしの合同で、多様な他者と学ぶ場をつくっている（答申案に合同授業そのものの記述はない）。"],
+ talk:["生徒が「本気で確かめよう」とするのは、どんな相手がいるときか？"]},
+{no:3,short:"わざと|誤りを出す",title:"確かめる余地を「意図して」つくる教材研究",color:"#7a58d6",
+ q:"確かめる余地のある出力を、教師が意図してつくることをどう考えるか。",
+ lesson:["Geminiでポスターを試作し、架空の電話番号、読み取れない二次元コード、誤字、校舎・制服・人数規模と実態とのずれ、小6には硬い表現などを確認した。",
+  "プロンプトを分析し、①形式と目的を指定する、②固有キーワードを3点に絞る、③校舎・制服・連絡先は指定しない「情報の余白」を残す、と整理した。",
+  "生徒にはプロンプトのひな型と「相手校の基本情報メモ」を渡し、生成は2回までとした。"],
+ quotes:[{src:"答申（案）p.253（プログラミング的思考）",text:"「むしろ、コーディングに自然言語を用いる場合であっても、目的に応じてAIに適切に指示することや、作成・生成したコードや解決策の妥当性を論理的かつ批判的に検討し、評価・改善していくことが一層重要となる。」"},
+  {src:"参考資料3 p.11（情技㊲-1 学習イメージ）",text:"「自分が授業でつくった作品の紹介スライドを生成AIで生成し、誤った情報や誇張がないか確認し、生成AIによる情報の表現・生成において留意すべきことを話し合いスライドにまとめ発表する。」"}],
+ points:["本時は、答申案の参考資料にある学習イメージを一つの授業として形にした提案になっている。",
+  "誤りは偶然ではなく、プロンプトの設計によって意図的に生まれるようにしている。指定した情報は正しく出やすく、指定しない情報はAIが一般的なイメージで補う。その差がAIの特性を体験させる。",
+  "生成2回までの上限と、ひな型・基本情報メモが、50分で「生成→点検→対話」まで進める時間を生んでいる。"],
+ talk:["わざと間違いが出るようにAIを“仕込む”授業は、アリ？ナシ？"]},
+{no:4,short:"任せる・|確かめる",title:"鵜呑みにせず「任せること」と「確かめること」を分ける",color:"#e57a2c",
+ q:"生成のあとに続く「言葉にする」場面は、AIの仕組みの理解にまでつながったか。",
+ lesson:["活動の流れは、①Geminiで生成 → ②自分で見直し、学習カードに修正点を書く → ③ペアに説明し、修正点を伝え合う → ④学習問題への考えを自分の言葉でまとめる。AIが担うのは①だけ。",
+  "本時は誤りの指摘を目的とせず、AIが「もっともらしい情報を生成すること」「事実確認までは行わないこと」「受け手に応じた表現には限界があること」に気付かせることを重視している。",
+  "全体共有では、AIがビッグデータを基に一般的なパターンを組み合わせて生成している仕組みを押さえ、まとめで「AIに任せること」と「人間が確かめること」を書く。"],
+ quotes:[{src:"答申（案）p.252（AI）",text:"「以上より、AIを使いこなす力を、単なる操作技能ではなく、AIを適切かつ効果的に活用し、問題を発見・解決したり自分の考えを形成したりしていく力と捉え…」"},
+  {src:"答申（案）p.252（AI）",text:"「その特性やリスクへの理解が不十分なまま利用することで、AIへの過度な依存や学習過程の省略（いわゆる認知的オフロード）による学習効果を低下させるリスクなどを招き、深い学びにつながらないという指摘もある。」"},
+  {src:"答申（案）p.27（構造化を踏まえた学習活動）",text:"「このことは、自身の思考を経ずに、AIの出力をそのまま使うことで、学習過程の省略（※1）を招いたり、身体性に根差した人間ならではの価値の創造や意味理解を放棄してしまうといった弊害を乗り越える上でも重要となる。」"}],
+ points:["見た目の完成度の高さこそが鵜呑みを招く。書く・説明する・まとめるの3回の外化が、AIの出力を「自分の判断」に変えていく。",
+  "誤り探しで終わると「AIは間違える」で止まる。仕組みと結び付くと、「なぜ間違えるか」「どこなら任せられるか」が分かる。",
+  "答申案が課題とする技術の学習過程の❸「俯瞰・評価する」（p.245）まで踏み込んでいる。"],
+ talk:["AIに任せていいこと、絶対に任せてはいけないこと。あなたの授業ならそれぞれ何？"]},
+{no:5,short:"考えた跡を|見取る",title:"AIを使った授業で、生徒の「考えた跡」を見取る",color:"#c99a0e",
+ q:"主眼・評価規準・支援が一貫していたことで、生徒の学びをどう見取れたか。",
+ lesson:["評価規準は「AIの仕組みや特性を根拠にしながら、『AIに任せること』と『人間が確かめること』を説明している」。学習カードの記述で見取る。",
+  "B評価の記述例を用意し、記述が止まった生徒には黒板の「AIが一般的なものを作る仕組み」を理由に書くよう、片方の視点しかない生徒には両方の視点を確かめるよう声をかける。",
+  "机間巡視で撮影した学習カードを、全体共有でモニターに映す。"],
+ quotes:[{src:"答申（案）p.72（学習評価）",text:"「今般、『深い学び』の一層の実装を図っていく上では、『深い学び』の実現に資する、『資質・能力』の育成状況を判断しうる評価課題とそれに向けた学習過程を一体的にデザインしていく教師の専門性を磨いていくことが一層重要となる。」"},
+  {src:"答申（案）p.265（情報・技術科における効果的な評価の工夫）",text:"「一人一台端末を活用して問題解決の過程を記録・共有したり、ルーブリックなどを用いて、作品や発表の到達度を分かりやすく示すことが適当である。」"}],
+ points:["先に「どんな記述ができればよいか」を決めてから、活動と支援を組み立てている。",
+  "学習カードの撮影・共有は、途中で全体の考えをそろえる形成的評価になっている。",
+  "A評価の姿（今後の自分の発信の仕方まで書くなど）をどう設定するかは、協議で深めたい点。"],
+ talk:["AIを使うと、生徒の「考えた跡」はどこに残る？ どうやって見取る？"]}
+];
+const TABS=[{k:"lesson",n:"この授業では"},{k:"quotes",n:"資料では"},{k:"points",n:"解説のポイント"},{k:"talk",n:"話し合ってみよう"}];
+const KEY="ogawa-joho-roulette-v2";
+let state={order:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.order))state=s;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+let opts={sound:true},spinning=false,rot=0,overlayOpen=false,pending=null,exTheme=null,exStep=0;
+const $=id=>document.getElementById(id);
+const themeBy=n=>THEMES.find(t=>t.no===n);
+const remaining=()=>THEMES.filter(t=>!state.order.includes(t.no));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* sound */
+let actx=null;
+function audio(){if(!opts.sound)return null;try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();}catch(e){actx=null}return actx;}
+function beep(f,d,type="square",v=.12,w=0){const a=audio();if(!a)return;const t=a.currentTime+w,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02);}
+const tick=()=>beep(1500,.035,"square",.07);
+function fanfare(){[[523,0],[659,.12],[784,.24],[1047,.4]].forEach(([f,w])=>beep(f,.35,"triangle",.18,w));[523,659,784,1047].forEach(f=>beep(f,1.1,"triangle",.09,.62));}
+
+/* wheel */
+const cv=$("wheel"),cx=cv.getContext("2d");let S=600,dpr=1;
+function sizeWheel(){const w=$("wheelWrap");dpr=window.devicePixelRatio||1;S=Math.max(200,Math.min(w.clientWidth,w.clientHeight)-10);cv.style.width=S+"px";cv.style.height=S+"px";cv.width=S*dpr;cv.height=S*dpr;$("pointer").style.top=(w.clientHeight-S)/2-8+"px";draw();}
+const F=s=>`800 ${s}px "M PLUS Rounded 1c",sans-serif`;
+function draw(){
+  const rem=remaining(),W=S*dpr,c=W/2,R=c-14*dpr;cx.clearRect(0,0,W,W);
+  cx.beginPath();cx.arc(c,c,R+10*dpr,0,Math.PI*2);cx.fillStyle="#173b2a";cx.fill();
+  if(!rem.length){cx.beginPath();cx.arc(c,c,R,0,Math.PI*2);cx.fillStyle="#e7f3ea";cx.fill();cx.fillStyle="#1f8f55";cx.font=F(R*.14);cx.textAlign="center";cx.textBaseline="middle";cx.fillText("全テーマ終了！",c,c);return;}
+  const n=rem.length,w=Math.PI*2/n;
+  rem.forEach((t,i)=>{const a0=rot+i*w;cx.beginPath();cx.moveTo(c,c);cx.arc(c,c,R,a0,a0+w);cx.closePath();cx.fillStyle=t.color;cx.fill();cx.lineWidth=4*dpr;cx.strokeStyle="#fff";cx.stroke();
+    const mid=a0+w/2,rr=R*.6,px=c+Math.cos(mid)*rr,py=c+Math.sin(mid)*rr,lines=t.short.split("|");
+    cx.fillStyle="#fff";cx.textBaseline="middle";cx.textAlign="center";
+    let fs=R*.09;cx.font=F(fs);const maxW=R*.52,mw=Math.max(...lines.map(l=>cx.measureText(l).width));if(mw>maxW){fs=fs*maxW/mw;cx.font=F(fs);}
+    lines.forEach((l,j)=>cx.fillText(l,px,py+(j-(lines.length-1)/2)*fs*1.2));});
+  const L=28,on=Math.floor(performance.now()/(spinning?90:450))%2;
+  for(let i=0;i<L;i++){const a=i/L*Math.PI*2;cx.beginPath();cx.arc(c+Math.cos(a)*(R+5*dpr),c+Math.sin(a)*(R+5*dpr),4.2*dpr,0,Math.PI*2);cx.fillStyle=(i%2===on)?"#ffe46b":"#6b8f7b";cx.fill();}
+  cx.beginPath();cx.arc(c,c,R*.17,0,Math.PI*2);cx.fillStyle="#fff";cx.fill();cx.lineWidth=6*dpr;cx.strokeStyle="#173b2a";cx.stroke();
+  cx.fillStyle="#e2412f";cx.font=F(R*.1);cx.textAlign="center";cx.textBaseline="middle";cx.fillText("？",c,c);
+}
+function segAt(n){const w=Math.PI*2/n;let a=(Math.PI*1.5-rot)%(Math.PI*2);if(a<0)a+=Math.PI*2;return Math.floor(a/w)%n;}
+setInterval(()=>{if(!spinning)draw();},450);
+
+/* list */
+function render(){
+  const done=state.order.length,rem=remaining().length;
+  $("status").innerHTML=rem?`次は<span class="num">${done+1}つ目</span>のテーマ`:"🎉 すべてのテーマが決まりました！";
+  $("spinBtn").disabled=!rem||spinning;
+  $("remain").textContent=rem?`残り ${rem} テーマ`:"右の一覧から、各テーマの解説を開けます";
+  const L=$("list");L.innerHTML="";
+  THEMES.forEach(t=>{const idx=state.order.indexOf(t.no),done=idx>=0;
+    const el=document.createElement("div");el.className="ti "+(done?"done":"wait")+(done&&idx===state.order.length-1?" last":"");
+    el.innerHTML=`<div class="badge" style="background:${t.color}">${done?idx+1:"？"}</div><div class="tx"><b>${t.title}</b><small>${t.q}</small></div><button class="open" style="background:${t.color}">解説</button>`;
+    if(done){el.onclick=()=>{if(!spinning)openEx(t.no,0);};el.style.borderColor=t.color;}
+    L.appendChild(el);});
+  fitList();draw();
+}
+
+/* spin */
+async function spin(){
+  if(spinning||overlayOpen)return;const rem=remaining();if(!rem.length){showSum();return;}
+  audio();spinning=true;render();
+  const n=rem.length,w=Math.PI*2/n,ti=Math.floor(Math.random()*n),f=.15+Math.random()*.7;
+  const desired=Math.PI*1.5-(ti+f)*w,delta=((desired-rot)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const start=rot,end=rot+(6+Math.floor(Math.random()*3))*Math.PI*2+delta,dur=5600+Math.random()*1200,t0=performance.now();let last=segAt(n);
+  await new Promise(res=>{function fr(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,4);rot=start+(end-start)*e;draw();const s=segAt(n);
+    if(s!==last){last=s;tick();const pt=$("pointer");pt.classList.remove("wig");void pt.offsetWidth;pt.classList.add("wig");}
+    if(p<1)requestAnimationFrame(fr);else res();}requestAnimationFrame(fr);});
+  rot=((rot%(Math.PI*2))+Math.PI*2)%(Math.PI*2);spinning=false;
+  const t=rem[ti];state.order.push(t.no);save();pending=t.no;
+  await sleep(450);reveal(t);
+}
+function reveal(t){
+  overlayOpen=true;$("ovLead").innerHTML=`<span class="gn">${state.order.length}つ目</span>のテーマは…`;
+  $("ovCard").innerHTML="";$("ovBtns").classList.add("hide");$("ov").classList.remove("hidden");beep(220,.5,"sawtooth",.05);
+  setTimeout(()=>{$("ovCard").innerHTML=`<div class="tcard"><div class="top" style="background:${t.color}"><div class="tt">${t.title}</div></div><div class="body"><div class="q">${t.q}</div></div></div>`;
+    fitTitle(document.querySelector("#ovCard .tt"));$("ovBtns").classList.remove("hide");fanfare();confetti(t.color);},1100);
+}
+function closeOv(){$("ov").classList.add("hidden");overlayOpen=false;pending=null;render();}
+$("ovClose").onclick=closeOv;
+$("toEx").onclick=()=>{const n=pending;closeOv();openEx(n,0);};
+
+/* explanation */
+function openEx(no,step){exTheme=themeBy(no);exStep=step;overlayOpen=true;$("ex").classList.remove("hidden");renderEx();}
+function closeEx(){$("ex").classList.add("hidden");overlayOpen=false;exTheme=null;render();}
+function renderEx(){
+  const t=exTheme,c=t.color,idx=state.order.indexOf(t.no);
+  $("ex").style.setProperty("--c",c);$("exHead").style.background=c;
+  $("exLbl").textContent=idx>=0?`${idx+1}つ目のテーマ｜解説`:"解説";$("exTitle").textContent=t.title;
+  $("tabs").innerHTML=TABS.map((b,i)=>`<button class="${i===exStep?"on":""}" data-i="${i}"><span style="${i===exStep?`background:${c}`:""}">${i+1}</span>${b.n}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{exStep=+b.dataset.i;renderEx();});
+  const k=TABS[exStep].k;let h="";
+  if(k==="lesson") h=`<div class="p-q" style="background:${c}1a">問い：${t.q}</div><ul class="ul">${t.lesson.map(x=>`<li>${x}</li>`).join("")}</ul><div class="note">出典：${PLAN}（題材設定の理由・素材研究・本時案）</div>`;
+  if(k==="quotes") h=`<div class="qs">${t.quotes.map(q=>`<div class="qc"><div class="src">${q.src}</div><div class="txt">${q.text}</div></div>`).join("")}</div>`;
+  if(k==="points") h=`<ul class="ul">${t.points.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  if(k==="talk") h=`<div class="talk">${t.talk.map(x=>`<div>${x}</div>`).join("")}</div>`;
+  const p=$("panel");p.innerHTML='<div id="inner">'+h+'</div>';p.style.animation="none";void p.offsetWidth;p.style.animation="";p.scrollTop=0;
+  fitPanel();$("prevB").disabled=exStep===0;$("nextB").textContent=exStep===TABS.length-1?"ルーレットに戻る ▶":"次へ ▶";
+}
+$("prevB").onclick=()=>{if(exStep>0){exStep--;renderEx();}};
+$("nextB").onclick=()=>{if(exStep<TABS.length-1){exStep++;renderEx();}else closeEx();};
+$("exBack").onclick=closeEx;
+
+
+function fitPanel(){const p=$("panel"),inn=$("inner");if(!p||!inn)return;const cs=getComputedStyle(p);
+  const avail=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  let f=3.4;p.style.fontSize=f+"rem";while(inn.scrollHeight>avail&&f>1.3){f-=.1;p.style.fontSize=f+"rem";}}
+function fitTitle(el){if(!el)return;let f=4.4;el.style.fontSize=f+"rem";while(el.scrollWidth>el.clientWidth&&f>2){f-=.1;el.style.fontSize=f+"rem";}}
+window.addEventListener("resize",()=>{if(exTheme)fitPanel();});
+function fitList(){document.querySelectorAll(".ti .tx b").forEach(b=>{let f=2;b.style.fontSize=f+"rem";while(b.scrollWidth>b.clientWidth&&f>1.2){f-=.05;b.style.fontSize=f+"rem";}});}
+window.addEventListener("resize",fitList);
+/* summary */
+function showSum(){
+  const items=state.order.map((n,i)=>{const t=themeBy(n);return `<div class="it"><div class="n" style="background:${t.color}">${i+1}</div><b>${t.title}</b></div>`;}).join("")||"<p style='text-align:center;font-size:1.8rem'>まだ決まっていません</p>";
+  $("sumBox").innerHTML=`<h2>決まった順</h2>${items}<div class="foot"><button id="sumClose">閉じる</button></div>`;
+  $("sumOv").classList.remove("hidden");overlayOpen=true;$("sumClose").onclick=()=>{$("sumOv").classList.add("hidden");overlayOpen=false;};
+}
+
+/* confetti */
+const cc=$("confetti"),cctx=cc.getContext("2d");let parts=[],running=false;
+function confetti(main){cc.width=innerWidth;cc.height=innerHeight;const cols=[main,...THEMES.map(t=>t.color),"#ffe46b"];
+  for(let i=0;i<220;i++){const sd=i%2;parts.push({x:sd?cc.width*.05:cc.width*.95,y:cc.height*.75,vx:(sd?1:-1)*(4+Math.random()*10),vy:-(10+Math.random()*14),r:Math.random()*Math.PI,vr:(Math.random()-.5)*.4,s:6+Math.random()*9,c:cols[i%cols.length],life:0});}
+  if(!running){running=true;requestAnimationFrame(cstep);}}
+function cstep(){cctx.clearRect(0,0,cc.width,cc.height);parts.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life++;cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.r);cctx.fillStyle=p.c;cctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cctx.restore();});
+  parts=parts.filter(p=>p.y<cc.height+40&&p.life<400);if(parts.length)requestAnimationFrame(cstep);else{running=false;cctx.clearRect(0,0,cc.width,cc.height);}}
+
+/* controls */
+$("spinBtn").onclick=spin;
+$("soundBtn").onclick=()=>{opts.sound=!opts.sound;$("soundBtn").classList.toggle("on",opts.sound);$("soundBtn").textContent=opts.sound?"音あり":"音なし";};
+$("listBtn").onclick=()=>{if(!spinning&&!overlayOpen)showSum();};
+$("undoBtn").onclick=()=>{if(spinning||overlayOpen)return;state.order.pop();save();render();};
+let arm=null;$("resetBtn").onclick=()=>{if(spinning||overlayOpen)return;const b=$("resetBtn");
+  if(!arm){b.textContent="本当にリセット？";b.classList.add("warn");arm=setTimeout(()=>{arm=null;b.textContent="リセット";b.classList.remove("warn");},3000);return;}
+  clearTimeout(arm);arm=null;b.textContent="リセット";b.classList.remove("warn");state={order:[]};save();rot=0;render();};
+$("fsBtn").onclick=()=>{try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();}catch(e){}};
+document.addEventListener("keydown",e=>{
+  if(!$("ex").classList.contains("hidden")){
+    if(e.key==="ArrowRight"||e.code==="Space"){e.preventDefault();$("nextB").click();}
+    else if(e.key==="ArrowLeft"){e.preventDefault();$("prevB").click();}
+    else if(e.key==="Escape")closeEx();return;}
+  if(!$("sumOv").classList.contains("hidden")){if(e.code==="Space"||e.key==="Escape"){e.preventDefault();$("sumOv").classList.add("hidden");overlayOpen=false;}return;}
+  if(!$("ov").classList.contains("hidden")){if(!$("ovBtns").classList.contains("hide")){if(e.code==="Space"||e.key==="Enter"){e.preventDefault();$("toEx").click();}else if(e.key==="Escape")closeOv();}return;}
+  if(e.code==="Space"||e.key==="Enter"){e.preventDefault();spin();}
+});
+window.addEventListener("resize",sizeWheel);
+render();(document.fonts?document.fonts.ready:Promise.resolve()).then(sizeWheel);sizeWheel();
+</script>
+</body>
+</html>
